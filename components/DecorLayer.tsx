@@ -6,26 +6,20 @@ import { drawFrame, loadDecor, stickerInfo, stickerUrl, type Decor, type Placed 
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
 
 /** Khung vẽ lên canvas đè trên ảnh, cùng hàm vẽ với lúc xuất ảnh. */
-export function FrameCanvas({ id, width, height, photo }: { id: string | null; width: number; height: number; photo?: string }) {
+export function FrameCanvas({ id, width, height }: { id: string; width: number; height: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let alive = true;
-    const image = photo ? Object.assign(new Image(), { src: photo }) : null;
-    Promise.all([loadDecor(), image?.decode().catch(() => {})]).then(() => {
+    loadDecor({ frame: id, stickers: [] }).then(() => {
       const ctx = ref.current?.getContext("2d");
       if (!alive || !ctx) return;
       ctx.clearRect(0, 0, width, height);
-      if (image?.naturalWidth) {
-        const k = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-        const [w, h] = [image.naturalWidth * k, image.naturalHeight * k];
-        ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
-      }
-      if (id) drawFrame(ctx, id, width, height);
+      drawFrame(ctx, id, width, height);
     });
     return () => {
       alive = false;
     };
-  }, [id, width, height, photo]);
+  }, [id, width, height]);
   return <canvas ref={ref} width={width} height={height} aria-hidden />;
 }
 

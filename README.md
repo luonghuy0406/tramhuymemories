@@ -30,7 +30,8 @@ Máy ảnh trong trang chỉ mở được qua https.
 ## Tuỳ chỉnh
 
 - Tên dâu rể, ngày cưới, lời chúc gợi ý: `lib/wedding.ts`
-- Khung hình và sticker: `lib/decor.ts` (thêm mục mới vào `FRAMES` hoặc `STICKERS`)
+- Khung hình: file trong `public/frames/`, danh sách ở `lib/frames.json` (tên khung, chỗ nới cho ảnh ngang)
+- Sticker: file trong `public/stickers/`, danh sách ở `lib/stickers.json`
 - Màu sắc: đầu file `app/globals.css`
 
 ## Toàn màn hình (Android)
@@ -53,4 +54,4 @@ Mất mạng thì tự gửi lại, lỡ đóng trang thì lần mở sau gửi 
 
 ## Nguồn hình
 
-Sticker 3D: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) của Microsoft, giấy phép MIT (`public/stickers/LICENSE.txt`).
+Khung và sticker do dâu rể tự tạo bằng AI, tách nền từ các hình gốc trong thư mục `khung/` (không đưa lên git).

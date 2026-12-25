@@ -67,7 +67,9 @@ export function Viewer({ items, startId, total, onNearEnd, onClose }: Props) {
       el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${clamp(d, -3, 3) * 9}deg) scale(${1 - near * 0.12})`;
       el.style.opacity = String(far <= 1 ? 1 - far * 0.35 : clamp(0.65 - (far - 1) * 0.35, 0, 1));
       el.style.zIndex = String(10 - Math.round(far));
-      (el.lastElementChild as HTMLElement).style.opacity = String(near);
+      const [photo, note] = el.children as unknown as HTMLElement[];
+      (photo.lastElementChild as HTMLElement).style.opacity = String(near);
+      note.style.opacity = String(clamp(1 - far * 2.5, 0, 1)); // chỉ thẻ giữa hiện lời chúc
     }
     if (dialogRef.current) {
       const fade = clamp(pull.current / 500, 0, 0.6);
@@ -265,19 +267,21 @@ export function Viewer({ items, startId, total, onNearEnd, onClose }: Props) {
                 if (!dragged.current && at !== index) settle(at, 0, DAMPING_STEP);
               }}
             >
-              {/* eslint-disable @next/next/no-img-element */}
-              <img className="card-bg" src={m.thumbUrl} alt="" draggable={false} />
-              <header>
-                <span className="signature">{m.name}</span>
-                <time dateTime={m.createdAt}>{time.format(new Date(m.createdAt))}</time>
-              </header>
               <div className="card-photo">
+                {/* eslint-disable @next/next/no-img-element */}
+                <img className="card-bg" src={m.thumbUrl} alt="" draggable={false} />
                 <img src={m.thumbUrl} alt="" draggable={false} />
                 {Math.abs(at - index) <= 1 && <img src={m.photoUrl} alt={`Ảnh ${m.name} chụp`} draggable={false} />}
+                <img className="card-veil" src={m.thumbUrl} alt="" draggable={false} />
+                {/* eslint-enable @next/next/no-img-element */}
               </div>
-              <p className="card-wish">{m.message}</p>
-              <img className="card-veil" src={m.thumbUrl} alt="" draggable={false} />
-              {/* eslint-enable @next/next/no-img-element */}
+              <div className="card-note">
+                {m.message && <p>{m.message}</p>}
+                <footer>
+                  <span className="signature">{m.name}</span>
+                  <time dateTime={m.createdAt}>{time.format(new Date(m.createdAt))}</time>
+                </footer>
+              </div>
             </article>
           );
         })}

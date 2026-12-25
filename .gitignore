@@ -45,3 +45,6 @@ next-env.d.ts
 # ảnh thử khi chưa nối Supabase
 /.data/
 /certificates/
+
+# hình gốc của khung và sticker
+/khung/

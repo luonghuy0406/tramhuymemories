@@ -1,206 +1,66 @@
 [
-  {
-    "id": "ribbon",
-    "label": "Nơ đỏ",
-    "w": 413,
-    "h": 357
-  },
-  {
-    "id": "heart-on-fire",
-    "label": "Tim cháy",
-    "w": 410,
-    "h": 415
-  },
-  {
-    "id": "smiling-face-with-hearts",
-    "label": "Mặt yêu đời",
-    "w": 439,
-    "h": 426
-  },
-  {
-    "id": "loudly-crying-face",
-    "label": "Khóc quá trời",
-    "w": 414,
-    "h": 414
-  },
-  {
-    "id": "clinking-glasses",
-    "label": "Cụng ly",
-    "w": 395,
-    "h": 414
-  },
-  {
-    "id": "mirror-ball",
-    "label": "Bóng disco",
-    "w": 356,
-    "h": 412
-  },
-  {
-    "id": "sparkles",
-    "label": "Lấp lánh",
-    "w": 410,
-    "h": 372
-  },
-  {
-    "id": "kiss-mark",
-    "label": "Nụ hôn",
-    "w": 413,
-    "h": 413
-  },
-  {
-    "id": "ring",
-    "label": "Nhẫn",
-    "w": 320,
-    "h": 412
-  },
-  {
-    "id": "red-envelope",
-    "label": "Phong bì đỏ",
-    "w": 416,
-    "h": 415
-  },
-  {
-    "id": "smiling-cat-with-heart-eyes",
-    "label": "Mèo mê",
-    "w": 414,
-    "h": 378
-  },
-  {
-    "id": "sunglasses",
-    "label": "Kính đen",
-    "w": 414,
-    "h": 181
-  },
-  {
-    "id": "crown",
-    "label": "Vương miện",
-    "w": 412,
-    "h": 343
-  },
-  {
-    "id": "teddy-bear",
-    "label": "Gấu bông",
-    "w": 416,
-    "h": 414
-  },
-  {
-    "id": "cherries",
-    "label": "Cherry",
-    "w": 412,
-    "h": 398
-  },
-  {
-    "id": "star-struck",
-    "label": "Mắt sao",
-    "w": 420,
-    "h": 417
-  },
-  {
-    "id": "clinking-beer-mugs",
-    "label": "Dzô bia",
-    "w": 414,
-    "h": 400
-  },
-  {
-    "id": "bouquet",
-    "label": "Bó hoa",
-    "w": 413,
-    "h": 412
-  },
-  {
-    "id": "love-letter",
-    "label": "Thư tình",
-    "w": 414,
-    "h": 305
-  },
-  {
-    "id": "sparkling-heart",
-    "label": "Tim lấp lánh",
-    "w": 412,
-    "h": 366
-  },
-  {
-    "id": "partying-face",
-    "label": "Quẩy",
-    "w": 411,
-    "h": 396
-  },
-  {
-    "id": "butterfly",
-    "label": "Bươm bướm",
-    "w": 416,
-    "h": 414
-  },
-  {
-    "id": "hundred-points",
-    "label": "100 điểm",
-    "w": 412,
-    "h": 370
-  },
-  {
-    "id": "bottle-with-popping-cork",
-    "label": "Khui rượu",
-    "w": 415,
-    "h": 414
-  },
-  {
-    "id": "smiling-face-with-sunglasses",
-    "label": "Ngầu",
-    "w": 441,
-    "h": 414
-  },
-  {
-    "id": "tulip",
-    "label": "Tulip",
-    "w": 278,
-    "h": 407
-  },
-  {
-    "id": "ghost",
-    "label": "Ma lêu lêu",
-    "w": 414,
-    "h": 414
-  },
-  {
-    "id": "money-with-wings",
-    "label": "Tiền bay",
-    "w": 397,
-    "h": 412
-  },
-  {
-    "id": "strawberry",
-    "label": "Dâu tây",
-    "w": 302,
-    "h": 413
-  },
-  {
-    "id": "party-popper",
-    "label": "Pháo giấy",
-    "w": 395,
-    "h": 413
-  },
-  {
-    "id": "unicorn",
-    "label": "Kỳ lân",
-    "w": 413,
-    "h": 414
-  },
-  {
-    "id": "shortcake",
-    "label": "Bánh kem",
-    "w": 416,
-    "h": 427
-  },
-  {
-    "id": "fire",
-    "label": "Cháy",
-    "w": 318,
-    "h": 414
-  },
-  {
-    "id": "two-hearts",
-    "label": "Hai trái tim",
-    "w": 414,
-    "h": 414
-  }
+  {"id": "meo-hong-hac", "label": "Đi ăn cưới thôi, mèo cưỡi hồng hạc", "w": 454, "h": 560},
+  {"id": "vit-dzo", "label": "Dzô thôi, vịt nâng ly", "w": 399, "h": 560},
+  {"id": "chu-re-quay", "label": "Team Chú Rể đeo kính", "w": 417, "h": 560},
+  {"id": "co-dau-quay", "label": "Team Cô Dâu đeo kính", "w": 497, "h": 560},
+  {"id": "meo-co-len", "label": "Cố lên", "w": 500, "h": 560},
+  {"id": "may-lay-lien", "label": "Máy ảnh lấy liền", "w": 425, "h": 560},
+  {"id": "cuoi-cho-gi", "label": "Cưới thôi chứ đợi gì", "w": 560, "h": 390},
+  {"id": "tim-ngon-tay", "label": "Tim ngón tay", "w": 357, "h": 560},
+  {"id": "check-in", "label": "Check-in thôi", "w": 560, "h": 391},
+  {"id": "chup-dep", "label": "Chụp hình là phải đẹp", "w": 560, "h": 406},
+  {"id": "meo-kinh", "label": "Mèo đeo kính", "w": 560, "h": 492},
+  {"id": "may-anh-hong", "label": "Máy ảnh hồng", "w": 560, "h": 473},
+  {"id": "tho-dep", "label": "Đẹp quá trời", "w": 560, "h": 468},
+  {"id": "kinh-tim-hong", "label": "Kính tim hồng", "w": 560, "h": 346},
+  {"id": "no-det", "label": "Nơ hồng nhạt", "w": 560, "h": 533},
+  {"id": "cung-ly-vang", "label": "Cụng ly vàng", "w": 560, "h": 531},
+  {"id": "meo-om", "label": "Hai mèo ôm nhau", "w": 560, "h": 434},
+  {"id": "hanh-phuc", "label": "Hạnh phúc là đây", "w": 560, "h": 342},
+  {"id": "gau-quay", "label": "Quẩy thôi, gấu trúc", "w": 463, "h": 560},
+  {"id": "cho-an-cuoi", "label": "Ăn cưới là chính", "w": 560, "h": 485},
+  {"id": "len-do", "label": "Lên đồ đẹp trai xinh gái", "w": 560, "h": 497},
+  {"id": "banh-kem", "label": "Bánh kem", "w": 560, "h": 549},
+  {"id": "song-hy-sao", "label": "Song hỷ lấp lánh", "w": 560, "h": 528},
+  {"id": "thank-you", "label": "Thank you", "w": 560, "h": 506},
+  {"id": "co-dau", "label": "Team Cô Dâu", "w": 560, "h": 517},
+  {"id": "chu-re-ngau", "label": "Chú rể bắn tim", "w": 524, "h": 560},
+  {"id": "co-dau-ngau", "label": "Cô dâu đeo kính", "w": 545, "h": 560},
+  {"id": "cuoi-thoi", "label": "Cưới thôi", "w": 545, "h": 560},
+  {"id": "chu-re", "label": "Team Chú Rể", "w": 560, "h": 525},
+  {"id": "ban-tim", "label": "Bắn tim", "w": 469, "h": 560},
+  {"id": "an-cuoi", "label": "Đi ăn cưới thôi", "w": 560, "h": 340},
+  {"id": "happy", "label": "Happy Wedding", "w": 560, "h": 340},
+  {"id": "loa", "label": "Cái loa", "w": 560, "h": 476},
+  {"id": "meo-doi", "label": "Hai mèo", "w": 560, "h": 402},
+  {"id": "cung-ly", "label": "Cụng ly", "w": 560, "h": 546},
+  {"id": "thu-tinh", "label": "Thư tình", "w": 560, "h": 432},
+  {"id": "dep-doi", "label": "Đẹp đôi quá trời", "w": 560, "h": 330},
+  {"id": "ghi-lai", "label": "Ghi lại khoảnh khắc", "w": 560, "h": 281},
+  {"id": "no-bay", "label": "Nơ lớn", "w": 560, "h": 455},
+  {"id": "bong-tim", "label": "Bóng bay tim", "w": 350, "h": 560},
+  {"id": "bo-hoa", "label": "Bó hoa nơ", "w": 521, "h": 560},
+  {"id": "banh-tang", "label": "Bánh cưới hai tầng", "w": 560, "h": 556},
+  {"id": "song-hy-tim", "label": "Song hỷ trái tim", "w": 560, "h": 489},
+  {"id": "chuc-hanh-phuc", "label": "Chúc hạnh phúc", "w": 560, "h": 380},
+  {"id": "love", "label": "Love", "w": 560, "h": 462},
+  {"id": "chu-re-no-xanh", "label": "Team Chú Rể nơ xanh", "w": 560, "h": 440},
+  {"id": "co-dau-no", "label": "Team Cô Dâu nơ hồng", "w": 560, "h": 411},
+  {"id": "cung-ly-sao", "label": "Cụng ly lấp lánh", "w": 560, "h": 556},
+  {"id": "loa-an-cuoi", "label": "Đi ăn cưới thôi, cái loa", "w": 560, "h": 313},
+  {"id": "co-dau-cuoi", "label": "Cô dâu cười", "w": 560, "h": 479},
+  {"id": "chu-re-ok", "label": "Chú rể giơ ngón cái", "w": 560, "h": 521},
+  {"id": "cuoi-thoi-hong", "label": "Cưới thôi vương miện", "w": 560, "h": 392},
+  {"id": "happy-hong", "label": "Happy Wedding hồng", "w": 560, "h": 346},
+  {"id": "dep-doi-cam", "label": "Đẹp đôi quá trời cam", "w": 560, "h": 366},
+  {"id": "kinh-tim", "label": "Kính trái tim", "w": 560, "h": 351},
+  {"id": "may-anh", "label": "Máy ảnh", "w": 560, "h": 423},
+  {"id": "ghi-lai-vang", "label": "Ghi lại khoảnh khắc vàng", "w": 560, "h": 335},
+  {"id": "tim-cuoi", "label": "Trái tim cười", "w": 560, "h": 426},
+  {"id": "meo-om-tim", "label": "Hai mèo ôm tim", "w": 560, "h": 464},
+  {"id": "bo-hong", "label": "Bó hoa hồng", "w": 522, "h": 560},
+  {"id": "bong-sao", "label": "Bóng bay ngôi sao", "w": 332, "h": 560},
+  {"id": "banh-cuoi", "label": "Bánh cưới", "w": 560, "h": 533},
+  {"id": "no-hong", "label": "Nơ hồng", "w": 560, "h": 505},
+  {"id": "song-hy", "label": "Song hỷ", "w": 560, "h": 474}
 ]

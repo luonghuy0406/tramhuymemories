@@ -38,6 +38,8 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
   const [message, setMessage] = useState("");
   /** Khung chọn trước trên camera, giữ nguyên cho các tấm sau. */
   const [liveFrame, setLiveFrame] = useState<string | null>(null);
+  /** Danh sách khung trên camera chỉ hiện khi khách bấm nút khung. */
+  const [picking, setPicking] = useState(false);
   const [decor, setDecor] = useState<Decor>(NO_DECOR);
   /** Đang mở kho khung hoặc sticker; null là đang viết lời chúc. */
   const [tray, setTray] = useState<"frame" | "sticker" | null>(null);
@@ -209,6 +211,11 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
             {live && !draft && liveFrame && (
               <div className="live-frame"><FrameCanvas id={liveFrame} width={800} height={800} /></div>
             )}
+            {!draft && (
+              <div className="tools-on-photo">
+                <button type="button" className="round" aria-expanded={picking} onClick={() => setPicking((on) => !on)} aria-label="Chọn khung"><FrameIcon /></button>
+              </div>
+            )}
             {!live && !draft && (
               <div className="prompt">
                 {camera.status === "starting" && <p>Cho phép dùng máy ảnh để chụp tặng dâu rể nhé</p>}
@@ -239,7 +246,7 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={draft.url} alt="Ảnh bạn vừa chụp" />
-                  <FrameCanvas id={decor.frame} width={Math.round(draft.width / 2)} height={Math.round(draft.height / 2)} />
+                  {decor.frame && <FrameCanvas id={decor.frame} width={Math.round(draft.width / 2)} height={Math.round(draft.height / 2)} />}
                   <StickerLayer
                     decor={decor}
                     editing={tray !== null}
@@ -330,7 +337,7 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
           </form>
         ) : (
           <>
-            <FrameStrip frame={liveFrame} onFrame={setLiveFrame} />
+            <div className="strip-slot">{picking && <FrameStrip frame={liveFrame} onFrame={setLiveFrame} />}</div>
             <div className="controls">
               <button className="round" onClick={() => pickerRef.current?.click()} aria-label="Chọn ảnh có sẵn"><PhotosIcon /></button>
               <button className="shutter" onClick={shoot} aria-label="Chụp ảnh"><SongHy /></button>

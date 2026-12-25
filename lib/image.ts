@@ -65,7 +65,7 @@ export async function decorate(shot: Shot, decor: Decor): Promise<Pick<Shot, "ph
   try {
     const img = new Image();
     img.src = src;
-    await Promise.all([img.decode(), loadDecor(decor.stickers.map((s) => s.id))]);
+    await Promise.all([img.decode(), loadDecor(decor)]);
     const canvas = document.createElement("canvas");
     canvas.width = shot.width;
     canvas.height = shot.height;

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { FRAMES, loadDecor, STICKERS, stickerUrl } from "@/lib/decor";
-import { FrameCanvas } from "./DecorLayer";
+import { useEffect, useRef } from "react";
+import { FRAMES, frameThumb, STICKERS, stickerUrl } from "@/lib/decor";
 import { NoFrameIcon } from "./icons";
 
 type Props = {
@@ -18,15 +17,6 @@ type Props = {
 };
 
 export function DecorTray({ tab, onTab, photo, frame, onFrame, onSticker, hasSelection, onRemove, onDone }: Props) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    loadDecor("texts").then(() => alive && setReady(true));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
   return (
     <div className="tray">
       <div className="tray-top">
@@ -41,15 +31,20 @@ export function DecorTray({ tab, onTab, photo, frame, onFrame, onSticker, hasSel
         <div className="shelf frames" key="frame">
           {[{ id: null, label: "Không khung" }, ...FRAMES].map((f) => (
             <button type="button" key={f.id ?? "none"} aria-pressed={frame === f.id} onClick={() => onFrame(f.id)}>
-              <FrameCanvas id={f.id} width={176} height={176} photo={photo} />
+              <span className="mini">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo} alt="" draggable={false} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {f.id && <img src={frameThumb(f.id)} alt="" draggable={false} loading="lazy" />}
+              </span>
               <span>{f.label}</span>
             </button>
           ))}
         </div>
       ) : (
         <div className="shelf picks" key="sticker">
-          {ready && STICKERS.map((s) => (
-            <button type="button" key={s.id} data-wide={s.wide ? "" : undefined} aria-label={`Thêm sticker ${s.label}`} onClick={() => onSticker(s.id)}>
+          {STICKERS.map((s) => (
+            <button type="button" key={s.id} data-wide={s.w / s.h > 1.3 ? "" : undefined} aria-label={`Thêm sticker ${s.label}`} onClick={() => onSticker(s.id)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={stickerUrl(s.id)} alt="" draggable={false} loading="lazy" />
             </button>
@@ -75,7 +70,8 @@ export function FrameStrip({ frame, onFrame }: { frame: string | null; onFrame: 
       <button type="button" aria-pressed={frame === null} aria-label="Không khung" onClick={() => onFrame(null)}><NoFrameIcon /></button>
       {FRAMES.map((f) => (
         <button type="button" key={f.id} aria-pressed={frame === f.id} aria-label={`Khung ${f.label}`} onClick={() => onFrame(f.id)}>
-          <FrameCanvas id={f.id} width={156} height={156} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={frameThumb(f.id)} alt="" draggable={false} loading="lazy" />
         </button>
       ))}
     </div>
