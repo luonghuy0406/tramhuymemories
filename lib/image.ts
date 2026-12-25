@@ -1,0 +1,57 @@
+const PHOTO_EDGE = 1600;
+const THUMB_EDGE = 480;
+
+export type Shot = { photo: Blob; thumb: Blob; width: number; height: number; url: string };
+
+type Source = HTMLVideoElement | HTMLImageElement;
+type Rect = { x: number; y: number; w: number; h: number };
+
+async function draw(source: Source, rect: Rect, maxEdge: number, quality: number) {
+  const scale = Math.min(1, maxEdge / Math.max(rect.w, rect.h));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(rect.w * scale));
+  canvas.height = Math.max(1, Math.round(rect.h * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(source, rect.x, rect.y, rect.w, rect.h, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", quality));
+  if (!blob) throw new Error("encode");
+  return { blob, width: canvas.width, height: canvas.height };
+}
+
+async function toShot(source: Source, rect: Rect): Promise<Shot> {
+  const full = await draw(source, rect, PHOTO_EDGE, 0.84);
+  const thumb = await draw(source, rect, THUMB_EDGE, 0.72);
+  return {
+    photo: full.blob,
+    thumb: thumb.blob,
+    width: full.width,
+    height: full.height,
+    url: URL.createObjectURL(full.blob),
+  };
+}
+
+/** Cắt vuông đúng phần khách thấy trong khung ngắm. */
+export function shotFromVideo(video: HTMLVideoElement): Promise<Shot> {
+  const side = Math.min(video.videoWidth, video.videoHeight);
+  return toShot(video, {
+    x: (video.videoWidth - side) / 2,
+    y: (video.videoHeight - side) / 2,
+    w: side,
+    h: side,
+  });
+}
+
+/** Ảnh chọn từ máy giữ nguyên tỉ lệ để không cắt mất ai trong ảnh nhóm. */
+export async function shotFromFile(file: File): Promise<Shot> {
+  const src = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return await toShot(img, { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight });
+  } finally {
+    URL.revokeObjectURL(src);
+  }
+}
