@@ -35,6 +35,13 @@ Máy ảnh trong trang chỉ mở được qua https. Vào `/dau-re` trên tên 
 Tự bật ở lần chạm đầu tiên, tạm thoát khi gõ chữ. Trình duyệt không cho bật trước khi khách chạm.
 Mã nằm ở `components/useFullscreen.ts`.
 
+## Gửi nền
+
+Bấm gửi là chụp tiếp được ngay; ảnh xếp hàng gửi lần lượt (`components/useOutbox.ts`).
+Mất mạng thì tự gửi lại, lỡ đóng trang thì lần mở sau gửi tiếp.
+
+`vercel.json` đặt server ở Dublin (`dub1`) cho gần Supabase. Nếu chuyển Supabase sang Singapore thì đổi thành `sin1`.
+
 ## Lưu ý gói miễn phí
 
 - Supabase cho 1 GB lưu trữ và tạm dừng project nếu khoảng 1 tuần ít hoạt động.

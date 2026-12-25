@@ -93,23 +93,20 @@ export async function createMoment(input: NewMoment, photo: Uint8Array, thumb: U
     return toMoment(row, null);
   }
 
-  const find = () => db.from("moments").select(COLUMNS).eq("id", input.id).maybeSingle<Row>();
-  const existing = await find();
-  if (existing.error) throw existing.error;
-  if (existing.data) return toMoment(existing.data, db);
-
-  // upsert: lần gửi trước có thể đã tải xong ảnh nhưng chưa kịp ghi vào bảng.
-  const options = { contentType: "image/jpeg", cacheControl: "31536000", upsert: true };
+  // Không ghi đè: gặp ảnh trùng id nghĩa là lần gửi trước đã tải xong phần này.
+  const options = { contentType: "image/jpeg", cacheControl: "31536000", upsert: false };
   const uploads = await Promise.all([
     db.storage.from(BUCKET).upload(f.photo, photo, options),
     db.storage.from(BUCKET).upload(f.thumb, thumb, options),
   ]);
-  for (const u of uploads) if (u.error) throw u.error;
+  for (const { error } of uploads) {
+    if (error && (error as { statusCode?: string }).statusCode !== "409") throw error;
+  }
 
   const inserted = await db.from("moments").insert(input).select(COLUMNS).single<Row>();
   if (inserted.error) {
     if (inserted.error.code === "23505") {
-      const again = await find();
+      const again = await db.from("moments").select(COLUMNS).eq("id", input.id).maybeSingle<Row>();
       if (again.data) return toMoment(again.data, db);
     }
     throw inserted.error;

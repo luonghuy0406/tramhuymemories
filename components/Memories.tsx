@@ -5,8 +5,10 @@ import { shotFromFile, shotFromVideo, type Shot } from "@/lib/image";
 import { MESSAGE_MAX, NAME_MAX, type Moment, type MomentPage } from "@/lib/types";
 import { wedding } from "@/lib/wedding";
 import { DownIcon, ExpandIcon, FlipIcon, PhotosIcon, ShrinkIcon, SongHy } from "./icons";
+import { PaperPlane } from "./PaperPlane";
 import { useCamera } from "./useCamera";
 import { useFullscreen } from "./useFullscreen";
+import { useOutbox } from "./useOutbox";
 import { Viewer } from "./Viewer";
 
 const NAME_KEY = "wedding:name";
@@ -41,7 +43,8 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [phase, setPhase] = useState<"edit" | "sending" | "flying">("edit");
+  /** Tấm vừa bấm gửi, đang thu nhỏ bay lên chỗ máy bay giấy. */
+  const [launch, setLaunch] = useState<{ id: string; url: string } | null>(null);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
 
@@ -51,6 +54,14 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [albumError, setAlbumError] = useState(initial === null);
   const [viewing, setViewing] = useState<string | null>(null);
+
+  const mail = useOutbox(
+    (moment) => {
+      setItems((old) => merge(old, [moment]));
+      setTotal((n) => n + 1);
+    },
+    setToast,
+  );
 
   const pickerRef = useRef<HTMLInputElement>(null);
   const nativeCameraRef = useRef<HTMLInputElement>(null);
@@ -101,7 +112,6 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
       setDraft({ ...shot, id: newId() });
       setName((n) => n || localStorage.getItem(NAME_KEY) || "");
       setError("");
-      setPhase("edit");
     } catch {
       setToast("Không đọc được ảnh này, bạn chọn ảnh khác nhé");
     }
@@ -124,12 +134,11 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
     if (draft) URL.revokeObjectURL(draft.url);
     setDraft(null);
     setMessage("");
-    setPhase("edit");
   }
 
-  async function send(e: React.FormEvent) {
+  function send(e: React.FormEvent) {
     e.preventDefault();
-    if (!draft || phase !== "edit") return;
+    if (!draft) return;
     const cleanName = name.trim();
     if (!cleanName) {
       setError("Bạn ghi tên để dâu rể biết ai chụp nhé");
@@ -137,38 +146,12 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
       return;
     }
     (document.activeElement as HTMLElement | null)?.blur();
-    setError("");
-    setPhase("sending");
-
-    const body = new FormData();
-    body.set("id", draft.id);
-    body.set("name", cleanName);
-    body.set("message", message.trim());
-    body.set("width", String(draft.width));
-    body.set("height", String(draft.height));
-    body.set("photo", draft.photo, "photo.jpg");
-    body.set("thumb", draft.thumb, "thumb.jpg");
-
-    try {
-      const res = await fetch("/api/moments", { method: "POST", body });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(data?.error ?? "Chưa gửi được, bạn thử lại nhé");
-        setPhase("edit");
-        return;
-      }
-      localStorage.setItem(NAME_KEY, cleanName);
-      setPhase("flying");
-      setTimeout(() => {
-        setItems((old) => merge(old, [data as Moment]));
-        setTotal((n) => n + 1);
-        closeDraft();
-        setToast(`Đã gửi tới ${wedding.couple}. Cảm ơn ${cleanName}!`);
-      }, 520);
-    } catch {
-      setError("Mạng đang yếu. Ảnh vẫn còn đây, bạn bấm gửi lại nhé");
-      setPhase("edit");
-    }
+    localStorage.setItem(NAME_KEY, cleanName);
+    const { id, width, height, photo, thumb, url } = draft;
+    mail.send({ id, name: cleanName, message: message.trim(), width, height, photo, thumb });
+    setLaunch({ id, url });
+    setDraft(null);
+    setMessage("");
   }
 
   const loadMore = useCallback(async () => {
@@ -193,68 +176,72 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
           <h1 className="couple">{wedding.couple}</h1>
           {wedding.date && <p className="date">{wedding.date}</p>}
         </header>
-        {fullscreen.supported && !draft && (
-          <button
-            className="round expand"
-            data-fullscreen
-            onClick={fullscreen.toggle}
-            aria-label={fullscreen.active ? "Thoát toàn màn hình" : "Toàn màn hình"}
-          >
-            {fullscreen.active ? <ShrinkIcon /> : <ExpandIcon />}
-          </button>
-        )}
 
-        <div className="frame" data-phase={draft ? phase : undefined}>
-          <video
-            ref={videoRef}
-            className="fill"
-            data-mirror={camera.facing === "user" ? "" : undefined}
-            data-off={live ? undefined : ""}
-            autoPlay
-            muted
-            playsInline
-          />
-          {!live && !draft && (
-            <div className="prompt">
-              {camera.status === "idle" && (
-                <>
-                  <p>Chụp một tấm tặng dâu rể nhé</p>
-                  <button className="pill" onClick={camera.start}>Mở máy ảnh</button>
-                </>
-              )}
-              {camera.status === "starting" && <p>Đang mở máy ảnh…</p>}
-              {camera.status === "denied" && (
-                <>
-                  <p>Máy ảnh đang bị chặn. Bạn cho phép trong cài đặt trình duyệt, hoặc dùng ứng dụng máy ảnh của điện thoại.</p>
-                  <button className="pill" onClick={() => nativeCameraRef.current?.click()}>Dùng máy ảnh điện thoại</button>
-                  <button className="link" onClick={camera.start}>Thử lại</button>
-                </>
-              )}
-              {camera.status === "unavailable" && (
-                <>
-                  <p>Trình duyệt này không mở được máy ảnh ngay trong trang.</p>
-                  <button className="pill" onClick={() => nativeCameraRef.current?.click()}>Dùng máy ảnh điện thoại</button>
-                </>
-              )}
-            </div>
-          )}
-          {draft && (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="fill contain" src={draft.url} alt="Ảnh bạn vừa chụp" />
-              <label className="caption">
-                <span className="sr-only">Lời chúc</span>
-                <textarea
-                  form="send"
-                  rows={1}
-                  value={message}
-                  maxLength={MESSAGE_MAX}
-                  placeholder="Viết lời chúc…"
-                  onChange={(e) => setMessage(e.target.value.replace(/\n/g, " "))}
-                  readOnly={phase !== "edit"}
-                />
-              </label>
-            </>
+        <div className="finder">
+          <div className="frame">
+            <video
+              ref={videoRef}
+              className="fill"
+              data-mirror={camera.facing === "user" ? "" : undefined}
+              data-off={live ? undefined : ""}
+              autoPlay
+              muted
+              playsInline
+            />
+            {!live && !draft && (
+              <div className="prompt">
+                {camera.status === "idle" && (
+                  <>
+                    <p>Chụp một tấm tặng dâu rể nhé</p>
+                    <button className="pill" onClick={camera.start}>Mở máy ảnh</button>
+                  </>
+                )}
+                {camera.status === "starting" && <p>Đang mở máy ảnh…</p>}
+                {camera.status === "denied" && (
+                  <>
+                    <p>Máy ảnh đang bị chặn. Bạn cho phép trong cài đặt trình duyệt, hoặc dùng ứng dụng máy ảnh của điện thoại.</p>
+                    <button className="pill" onClick={() => nativeCameraRef.current?.click()}>Dùng máy ảnh điện thoại</button>
+                    <button className="link" onClick={camera.start}>Thử lại</button>
+                  </>
+                )}
+                {camera.status === "unavailable" && (
+                  <>
+                    <p>Trình duyệt này không mở được máy ảnh ngay trong trang.</p>
+                    <button className="pill" onClick={() => nativeCameraRef.current?.click()}>Dùng máy ảnh điện thoại</button>
+                  </>
+                )}
+              </div>
+            )}
+            {draft && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="fill contain" src={draft.url} alt="Ảnh bạn vừa chụp" />
+                <label className="caption">
+                  <span className="sr-only">Lời chúc</span>
+                  <textarea
+                    form="send"
+                    rows={1}
+                    value={message}
+                    maxLength={MESSAGE_MAX}
+                    placeholder="Viết lời chúc…"
+                    onChange={(e) => setMessage(e.target.value.replace(/\n/g, " "))}
+                  />
+                </label>
+              </>
+            )}
+          </div>
+          {launch && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={launch.id}
+              className="launch"
+              src={launch.url}
+              alt=""
+              onAnimationEnd={() => {
+                URL.revokeObjectURL(launch.url);
+                setLaunch(null);
+              }}
+            />
           )}
         </div>
 
@@ -283,10 +270,8 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
             </label>
             <p className="error" role="alert">{error}</p>
             <div className="actions">
-              <button type="button" className="ghost" onClick={closeDraft} disabled={phase !== "edit"}>Chụp lại</button>
-              <button type="submit" className="pill" disabled={phase !== "edit"}>
-                {phase === "edit" ? "Gửi dâu rể" : "Đang gửi…"}
-              </button>
+              <button type="button" className="ghost" onClick={closeDraft}>Chụp lại</button>
+              <button type="submit" className="pill">Gửi dâu rể</button>
             </div>
           </form>
         ) : (
@@ -310,6 +295,17 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
             </button>
           </>
         )}
+        {fullscreen.supported && !draft && (
+          <button
+            className="round expand"
+            data-fullscreen
+            onClick={fullscreen.toggle}
+            aria-label={fullscreen.active ? "Thoát toàn màn hình" : "Toàn màn hình"}
+          >
+            {fullscreen.active ? <ShrinkIcon /> : <ExpandIcon />}
+          </button>
+        )}
+        <PaperPlane outbox={mail.outbox} onRetry={mail.retry} />
         <p className="toast" role="status" data-show={toast ? "" : undefined}>{toast}</p>
       </section>
 
