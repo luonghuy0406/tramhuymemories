@@ -1,10 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { shotFromFile, shotFromVideo, type Shot } from "@/lib/image";
-import { MESSAGE_MAX, NAME_MAX, type Moment, type MomentPage } from "@/lib/types";
+import { fetchPage, merge } from "@/lib/feed";
+import { NO_DECOR, stickerInfo, type Decor, type Placed } from "@/lib/decor";
+import { decorate, shotFromFile, shotFromVideo, type Shot } from "@/lib/image";
+import { MESSAGE_MAX, NAME_MAX, type MomentPage } from "@/lib/types";
 import { wedding } from "@/lib/wedding";
-import { DownIcon, ExpandIcon, FlipIcon, PhotosIcon, ShrinkIcon, SongHy } from "./icons";
+import { FrameCanvas, StickerLayer } from "./DecorLayer";
+import { DecorTray, FrameStrip } from "./DecorTray";
+import { DownIcon, ExpandIcon, FlipIcon, FrameIcon, PhotosIcon, ShrinkIcon, SongHy, StickerIcon } from "./icons";
 import { PaperPlane } from "./PaperPlane";
 import { useCamera } from "./useCamera";
 import { useFullscreen } from "./useFullscreen";
@@ -25,17 +29,6 @@ function newId() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-function merge(a: Moment[], b: Moment[]) {
-  const byId = new Map([...a, ...b].map((m) => [m.id, m]));
-  return [...byId.values()].sort((x, y) => (x.createdAt < y.createdAt ? 1 : -1));
-}
-
-async function fetchPage(before?: string): Promise<MomentPage> {
-  const res = await fetch(`/api/moments${before ? `?before=${encodeURIComponent(before)}` : ""}`);
-  if (!res.ok) throw new Error("list");
-  return res.json();
-}
-
 export function Memories({ initial }: { initial: MomentPage | null }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const camera = useCamera(videoRef);
@@ -43,6 +36,13 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
+  /** Khung chọn trước trên camera, giữ nguyên cho các tấm sau. */
+  const [liveFrame, setLiveFrame] = useState<string | null>(null);
+  const [decor, setDecor] = useState<Decor>(NO_DECOR);
+  /** Đang mở kho khung hoặc sticker; null là đang viết lời chúc. */
+  const [tray, setTray] = useState<"frame" | "sticker" | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const stickerKey = useRef(0);
   /** Tấm vừa bấm gửi, đang thu nhỏ bay lên chỗ máy bay giấy. */
   const [launch, setLaunch] = useState<{ id: string; url: string } | null>(null);
   const [error, setError] = useState("");
@@ -110,6 +110,9 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
     try {
       const shot = await make();
       setDraft({ ...shot, id: newId() });
+      setDecor({ frame: liveFrame, stickers: [] });
+      setTray(null);
+      setSelected(null);
       setName((n) => n || localStorage.getItem(NAME_KEY) || "");
       setError("");
     } catch {
@@ -120,7 +123,6 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
   function shoot() {
     const video = videoRef.current;
     if (live && video?.videoWidth) open(() => shotFromVideo(video));
-    else if (camera.status === "idle") camera.start();
     else if (camera.status !== "starting") nativeCameraRef.current?.click();
   }
 
@@ -136,6 +138,19 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
     setMessage("");
   }
 
+  function addSticker(id: string) {
+    const key = ++stickerKey.current;
+    const spread = ((key % 5) - 2) * 0.05; // lệch nhau một chút để không chồng khít
+    const sticker: Placed = { key, id, x: 0.5 + spread, y: 0.45 + spread, size: stickerInfo(id)?.wide ? 0.6 : 0.34, rotate: 0 };
+    setDecor((d) => ({ ...d, stickers: [...d.stickers, sticker] }));
+    setSelected(key);
+  }
+
+  function removeSticker(key: number | null) {
+    setDecor((d) => ({ ...d, stickers: d.stickers.filter((s) => s.key !== key) }));
+    setSelected(null);
+  }
+
   function send(e: React.FormEvent) {
     e.preventDefault();
     if (!draft) return;
@@ -147,8 +162,11 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
     }
     (document.activeElement as HTMLElement | null)?.blur();
     localStorage.setItem(NAME_KEY, cleanName);
-    const { id, width, height, photo, thumb, url } = draft;
-    mail.send({ id, name: cleanName, message: message.trim(), width, height, photo, thumb });
+    const { id, width, height, url } = draft;
+    const wish = message.trim();
+    void decorate(draft, decor).then(({ photo, thumb }) =>
+      mail.send({ id, name: cleanName, message: wish, width, height, photo, thumb }),
+    );
     setLaunch({ id, url });
     setDraft(null);
     setMessage("");
@@ -178,25 +196,22 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
         </header>
 
         <div className="finder">
-          <div className="frame">
+          <div className="frame" data-tray={(draft ? tray || decor.frame : live && liveFrame) ? "" : undefined}>
             <video
               ref={videoRef}
               className="fill"
               data-mirror={camera.facing === "user" ? "" : undefined}
-              data-off={live ? undefined : ""}
+              data-off={live && !draft ? undefined : ""}
               autoPlay
               muted
               playsInline
             />
+            {live && !draft && liveFrame && (
+              <div className="live-frame"><FrameCanvas id={liveFrame} width={800} height={800} /></div>
+            )}
             {!live && !draft && (
               <div className="prompt">
-                {camera.status === "idle" && (
-                  <>
-                    <p>Chụp một tấm tặng dâu rể nhé</p>
-                    <button className="pill" onClick={camera.start}>Mở máy ảnh</button>
-                  </>
-                )}
-                {camera.status === "starting" && <p>Đang mở máy ảnh…</p>}
+                {camera.status === "starting" && <p>Cho phép dùng máy ảnh để chụp tặng dâu rể nhé</p>}
                 {camera.status === "denied" && (
                   <>
                     <p>Máy ảnh đang bị chặn. Bạn cho phép trong cài đặt trình duyệt, hoặc dùng ứng dụng máy ảnh của điện thoại.</p>
@@ -214,9 +229,33 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
             )}
             {draft && (
               <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="fill contain" src={draft.url} alt="Ảnh bạn vừa chụp" />
-                <label className="caption">
+                <div
+                  className="art"
+                  style={{
+                    width: `${Math.min(1, draft.width / draft.height) * 100}%`,
+                    height: `${Math.min(1, draft.height / draft.width) * 100}%`,
+                    "--short": `calc(var(--frame) * ${Math.min(draft.width / draft.height, draft.height / draft.width)})`,
+                  } as React.CSSProperties}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={draft.url} alt="Ảnh bạn vừa chụp" />
+                  <FrameCanvas id={decor.frame} width={Math.round(draft.width / 2)} height={Math.round(draft.height / 2)} />
+                  <StickerLayer
+                    decor={decor}
+                    editing={tray !== null}
+                    selected={selected}
+                    onSelect={setSelected}
+                    onChange={(s) => setDecor((d) => ({ ...d, stickers: d.stickers.map((x) => (x.key === s.key ? s : x)) }))}
+                    onRemove={removeSticker}
+                  />
+                </div>
+                {!tray && (
+                  <div className="tools-on-photo">
+                    <button type="button" className="round" onClick={() => setTray("frame")} aria-label="Thêm khung"><FrameIcon /></button>
+                    <button type="button" className="round" onClick={() => setTray("sticker")} aria-label="Thêm sticker"><StickerIcon /></button>
+                  </div>
+                )}
+                <label className="caption" data-framed={decor.frame && draft.width <= draft.height * 1.2 ? "" : undefined} hidden={tray !== null}>
                   <span className="sr-only">Lời chúc</span>
                   <textarea
                     form="send"
@@ -245,7 +284,22 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
           )}
         </div>
 
-        {draft ? (
+        {draft && tray ? (
+          <DecorTray
+            tab={tray}
+            onTab={setTray}
+            photo={draft.url}
+            frame={decor.frame}
+            onFrame={(frame) => setDecor((d) => ({ ...d, frame }))}
+            onSticker={addSticker}
+            hasSelection={selected !== null}
+            onRemove={() => removeSticker(selected)}
+            onDone={() => {
+              setTray(null);
+              setSelected(null);
+            }}
+          />
+        ) : draft ? (
           <form id="send" className="compose" onSubmit={send}>
             <div className="wishes" role="group" aria-label="Gợi ý lời chúc">
               {wedding.wishes.map((w) => (
@@ -276,6 +330,7 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
           </form>
         ) : (
           <>
+            <FrameStrip frame={liveFrame} onFrame={setLiveFrame} />
             <div className="controls">
               <button className="round" onClick={() => pickerRef.current?.click()} aria-label="Chọn ảnh có sẵn"><PhotosIcon /></button>
               <button className="shutter" onClick={shoot} aria-label="Chụp ảnh"><SongHy /></button>

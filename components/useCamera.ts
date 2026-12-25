@@ -2,17 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
-export type CameraStatus = "idle" | "starting" | "live" | "denied" | "unavailable";
+export type CameraStatus = "starting" | "live" | "denied" | "unavailable";
 type Facing = "environment" | "user";
-
-const ALLOWED_KEY = "wedding:camera-ok";
 
 export function useCamera(videoRef: RefObject<HTMLVideoElement | null>) {
   const streamRef = useRef<MediaStream | null>(null);
   const requestRef = useRef(0);
-  const wanted = useRef(false);
+  const wanted = useRef(true); // vào trang là xin quyền camera ngay
   const suspended = useRef(false);
-  const [status, setStatus] = useState<CameraStatus>("idle");
+  const [status, setStatus] = useState<CameraStatus>("starting");
   const [facing, setFacing] = useState<Facing>("environment");
 
   const stop = useCallback(() => {
@@ -50,13 +48,11 @@ export function useCamera(videoRef: RefObject<HTMLVideoElement | null>) {
         if (request !== requestRef.current) return;
         setFacing(want);
         setStatus("live");
-        localStorage.setItem(ALLOWED_KEY, "1");
       } catch (error) {
         if (request !== requestRef.current) return;
         stop();
         wanted.current = false;
         const denied = error instanceof DOMException && error.name === "NotAllowedError";
-        if (denied) localStorage.removeItem(ALLOWED_KEY);
         setStatus(denied ? "denied" : "unavailable");
       }
     },
@@ -84,10 +80,7 @@ export function useCamera(videoRef: RefObject<HTMLVideoElement | null>) {
   );
 
   useEffect(() => {
-    const boot = setTimeout(() => {
-      wanted.current ||= localStorage.getItem(ALLOWED_KEY) !== null;
-      sync();
-    }, 0);
+    const boot = setTimeout(sync, 0);
     document.addEventListener("visibilitychange", sync);
     return () => {
       clearTimeout(boot);

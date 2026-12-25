@@ -1,0 +1,206 @@
+[
+  {
+    "id": "ribbon",
+    "label": "Nơ đỏ",
+    "w": 413,
+    "h": 357
+  },
+  {
+    "id": "heart-on-fire",
+    "label": "Tim cháy",
+    "w": 410,
+    "h": 415
+  },
+  {
+    "id": "smiling-face-with-hearts",
+    "label": "Mặt yêu đời",
+    "w": 439,
+    "h": 426
+  },
+  {
+    "id": "loudly-crying-face",
+    "label": "Khóc quá trời",
+    "w": 414,
+    "h": 414
+  },
+  {
+    "id": "clinking-glasses",
+    "label": "Cụng ly",
+    "w": 395,
+    "h": 414
+  },
+  {
+    "id": "mirror-ball",
+    "label": "Bóng disco",
+    "w": 356,
+    "h": 412
+  },
+  {
+    "id": "sparkles",
+    "label": "Lấp lánh",
+    "w": 410,
+    "h": 372
+  },
+  {
+    "id": "kiss-mark",
+    "label": "Nụ hôn",
+    "w": 413,
+    "h": 413
+  },
+  {
+    "id": "ring",
+    "label": "Nhẫn",
+    "w": 320,
+    "h": 412
+  },
+  {
+    "id": "red-envelope",
+    "label": "Phong bì đỏ",
+    "w": 416,
+    "h": 415
+  },
+  {
+    "id": "smiling-cat-with-heart-eyes",
+    "label": "Mèo mê",
+    "w": 414,
+    "h": 378
+  },
+  {
+    "id": "sunglasses",
+    "label": "Kính đen",
+    "w": 414,
+    "h": 181
+  },
+  {
+    "id": "crown",
+    "label": "Vương miện",
+    "w": 412,
+    "h": 343
+  },
+  {
+    "id": "teddy-bear",
+    "label": "Gấu bông",
+    "w": 416,
+    "h": 414
+  },
+  {
+    "id": "cherries",
+    "label": "Cherry",
+    "w": 412,
+    "h": 398
+  },
+  {
+    "id": "star-struck",
+    "label": "Mắt sao",
+    "w": 420,
+    "h": 417
+  },
+  {
+    "id": "clinking-beer-mugs",
+    "label": "Dzô bia",
+    "w": 414,
+    "h": 400
+  },
+  {
+    "id": "bouquet",
+    "label": "Bó hoa",
+    "w": 413,
+    "h": 412
+  },
+  {
+    "id": "love-letter",
+    "label": "Thư tình",
+    "w": 414,
+    "h": 305
+  },
+  {
+    "id": "sparkling-heart",
+    "label": "Tim lấp lánh",
+    "w": 412,
+    "h": 366
+  },
+  {
+    "id": "partying-face",
+    "label": "Quẩy",
+    "w": 411,
+    "h": 396
+  },
+  {
+    "id": "butterfly",
+    "label": "Bươm bướm",
+    "w": 416,
+    "h": 414
+  },
+  {
+    "id": "hundred-points",
+    "label": "100 điểm",
+    "w": 412,
+    "h": 370
+  },
+  {
+    "id": "bottle-with-popping-cork",
+    "label": "Khui rượu",
+    "w": 415,
+    "h": 414
+  },
+  {
+    "id": "smiling-face-with-sunglasses",
+    "label": "Ngầu",
+    "w": 441,
+    "h": 414
+  },
+  {
+    "id": "tulip",
+    "label": "Tulip",
+    "w": 278,
+    "h": 407
+  },
+  {
+    "id": "ghost",
+    "label": "Ma lêu lêu",
+    "w": 414,
+    "h": 414
+  },
+  {
+    "id": "money-with-wings",
+    "label": "Tiền bay",
+    "w": 397,
+    "h": 412
+  },
+  {
+    "id": "strawberry",
+    "label": "Dâu tây",
+    "w": 302,
+    "h": 413
+  },
+  {
+    "id": "party-popper",
+    "label": "Pháo giấy",
+    "w": 395,
+    "h": 413
+  },
+  {
+    "id": "unicorn",
+    "label": "Kỳ lân",
+    "w": 413,
+    "h": 414
+  },
+  {
+    "id": "shortcake",
+    "label": "Bánh kem",
+    "w": 416,
+    "h": 427
+  },
+  {
+    "id": "fire",
+    "label": "Cháy",
+    "w": 318,
+    "h": 414
+  },
+  {
+    "id": "two-hearts",
+    "label": "Hai trái tim",
+    "w": 414,
+    "h": 414
+  }
+]

@@ -39,6 +39,26 @@ export const ShrinkIcon = () => (
   </svg>
 );
 
+export const FrameIcon = () => (
+  <svg {...stroke}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+    <rect x="7.5" y="7.5" width="9" height="9" rx="1.5" />
+  </svg>
+);
+
+export const NoFrameIcon = () => (
+  <svg {...stroke}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M6 18L18 6" />
+  </svg>
+);
+
+export const StickerIcon = () => (
+  <svg {...stroke}>
+    <path d="M20.5 12.5V8a4.5 4.5 0 0 0-4.5-4.5H8A4.5 4.5 0 0 0 3.5 8v8A4.5 4.5 0 0 0 8 20.5h4.5zM12.5 20.5v-3.5a4.5 4.5 0 0 1 4.5-4.5h3.5M8.5 9.5v.5M15 9.5v.5M8.5 13.5q1.200 1.5 3 1.5" />
+  </svg>
+);
+
 export const DownIcon = () => (
   <svg {...stroke}>
     <path d="M6 9.5l6 6 6-6" />

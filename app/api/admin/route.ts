@@ -20,3 +20,8 @@ export async function POST(request: Request) {
   });
   return Response.json({ ok: true });
 }
+
+export async function DELETE() {
+  (await cookies()).delete(ADMIN_COOKIE);
+  return Response.json({ ok: true });
+}

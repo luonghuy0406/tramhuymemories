@@ -1,12 +1,27 @@
 "use client";
 
 import { wedding } from "@/lib/wedding";
-import { SongHy } from "./icons";
 import type { Outbox } from "./useOutbox";
 
-const ROUTE = "M4 23 Q70 -9 136 13";
+const [W, H] = [348, 92];
 
-/** Máy bay giấy chở ảnh tới dâu rể; vị trí bám theo tiến độ tải thật. */
+/** Đường bay khép kín: lượn quanh tên dâu rể, vừa đi vừa nhào lộn bốn vòng. */
+const ORBIT = (() => {
+  const steps = 72;
+  const at = (t: number) => [W / 2 + 120 * Math.cos(t) + 38 * Math.cos(5 * t), H / 2 + 14 * Math.sin(t) + 24 * Math.sin(5 * t)];
+  const slope = (t: number) => [-120 * Math.sin(t) - 190 * Math.sin(5 * t), 14 * Math.cos(t) + 120 * Math.cos(5 * t)];
+  const dt = (Math.PI * 2) / steps;
+  const f = (n: number) => n.toFixed(1);
+  let d = `M${at(0).map(f).join(" ")}`;
+  for (let i = 0; i < steps; i++) {
+    const [a, b] = [i * dt, (i + 1) * dt];
+    const [p, q, v, u] = [at(a), at(b), slope(a), slope(b)];
+    d += `C${f(p[0] + (v[0] * dt) / 3)} ${f(p[1] + (v[1] * dt) / 3)} ${f(q[0] - (u[0] * dt) / 3)} ${f(q[1] - (u[1] * dt) / 3)} ${f(q[0])} ${f(q[1])}`;
+  }
+  return `${d}Z`;
+})();
+
+/** Máy bay giấy lượn vòng trong lúc gửi; dòng chữ nhỏ bên dưới tô dần theo tiến độ tải thật. */
 export function PaperPlane({ outbox, onRetry }: { outbox: Outbox; onRetry: () => void }) {
   const { flight, waiting, state } = outbox;
   const text =
@@ -21,26 +36,25 @@ export function PaperPlane({ outbox, onRetry }: { outbox: Outbox; onRetry: () =>
   return (
     <>
       {flight && (
-        <button className="mail" data-state={state} onClick={onRetry} disabled={state !== "stalled"}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={flight.thumbUrl} alt="" />
-          <span className="mail-mid">
-            <span className="route" key={flight.id}>
-              <svg viewBox="0 0 140 28" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden>
-                <path d={ROUTE} strokeWidth="1.6" strokeDasharray="0.5 5" opacity="0.6" />
-                <path className="trail" d={ROUTE} strokeWidth="1.8" pathLength={1} style={{ strokeDashoffset: 1 - flight.progress }} />
+        <div className="mail" data-state={state} data-dated={wedding.date ? "" : undefined}>
+          <div className="sky" aria-hidden>
+            <svg viewBox={`0 0 ${W} ${H}`} fill="none" stroke="currentColor" strokeLinecap="round">
+              {[15, 9, 4].map((n) => (
+                <path key={n} className="wake" d={ORBIT} pathLength={100} strokeDasharray={`${n} ${100 - n}`} style={{ "--n": n } as React.CSSProperties} />
+              ))}
+            </svg>
+            <span className="plane" style={{ offsetPath: `path("${ORBIT}")` }}>
+              <svg viewBox="0 0 24 24">
+                <path d="M23 12 2 3l4 9z" fill="#fff3ea" />
+                <path d="M23 12 2 21l4-9z" fill="#ffb8ae" />
               </svg>
-              <span className="plane" style={{ offsetPath: `path("${ROUTE}")`, offsetDistance: `${flight.progress * 100}%` }}>
-                <svg viewBox="0 0 24 24" aria-hidden>
-                  <path d="M23 12 2 3l4 9z" fill="currentColor" />
-                  <path d="M23 12 2 21l4-9z" fill="currentColor" opacity="0.72" />
-                </svg>
-              </span>
             </span>
-            <span className="mail-text">{text}</span>
-          </span>
-          <span className="mail-to"><SongHy /></span>
-        </button>
+          </div>
+          <button className="mail-text" onClick={onRetry} disabled={state !== "stalled"}>
+            <span className="fill-up" style={{ scale: `${flight.progress} 1` }} />
+            <span>{text}</span>
+          </button>
+        </div>
       )}
       <p className="sr-only" role="status">
         {flight && state === "delivered" ? `Đã gửi tới ${wedding.couple}` : flight && state === "stalled" ? text : ""}

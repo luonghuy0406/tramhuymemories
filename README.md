@@ -22,12 +22,15 @@ Chưa nối Supabase vẫn chạy được: ảnh lưu tạm trong thư mục `.
 
 ## Đưa lên mạng (Vercel)
 
+Trang chính thức: https://tramhuymemories.vercel.app (đổi trong `lib/wedding.ts`, mã QR lấy theo địa chỉ này).
+
 Đẩy code lên GitHub, import vào Vercel, thêm 3 biến trong `.env.example` rồi deploy.
-Máy ảnh trong trang chỉ mở được qua https. Vào `/dau-re` trên tên miền thật để lấy mã QR.
+Máy ảnh trong trang chỉ mở được qua https. 
 
 ## Tuỳ chỉnh
 
 - Tên dâu rể, ngày cưới, lời chúc gợi ý: `lib/wedding.ts`
+- Khung hình và sticker: `lib/decor.ts` (thêm mục mới vào `FRAMES` hoặc `STICKERS`)
 - Màu sắc: đầu file `app/globals.css`
 
 ## Toàn màn hình (Android)
@@ -47,3 +50,7 @@ Mất mạng thì tự gửi lại, lỡ đóng trang thì lần mở sau gửi 
 - Supabase cho 1 GB lưu trữ và tạm dừng project nếu khoảng 1 tuần ít hoạt động.
   `vercel.json` gọi album mỗi ngày để giảm khả năng này, nhưng hãy mở thử trang trước ngày cưới.
 - Ai có link đều xem được album và gửi được ảnh. Sau tiệc, nhớ tải toàn bộ ảnh về máy.
+
+## Nguồn hình
+
+Sticker 3D: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) của Microsoft, giấy phép MIT (`public/stickers/LICENSE.txt`).
