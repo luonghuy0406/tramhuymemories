@@ -6,7 +6,7 @@
   --shell: #fff3ea;
   --muted: #e3aba6;
   --edge: max(12px, env(safe-area-inset-left));
-  --frame: max(200px, min(100vw - 2 * var(--edge), 100svh - 332px, 520px));
+  --frame: max(200px, min(100vw - 8px, 100svh - 256px, 680px)); /* gần sát mép màn hình */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   color-scheme: dark;
@@ -46,14 +46,14 @@ svg { display: block; width: 100%; height: 100%; }
 
 /* Hai màn hình chồng dọc: máy ảnh, rồi album che kín máy ảnh */
 .shell { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; scrollbar-width: none; }
-.shell[data-composing] { scroll-snap-type: none; }
+.shell[data-composing] { scroll-snap-type: none; --frame: max(200px, min(100vw - 8px, 100svh - 326px, 600px)); }
 
 .stage {
   position: relative; scroll-snap-align: start; scroll-snap-stop: always;
   min-height: 100dvh;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  gap: 14px;
-  padding: calc(14px + env(safe-area-inset-top)) var(--edge) calc(10px + env(safe-area-inset-bottom));
+  gap: 12px;
+  padding: calc(8px + env(safe-area-inset-top)) var(--edge) calc(8px + env(safe-area-inset-bottom));
 }
 .top { text-align: center; transition: opacity 0.3s var(--ease-out); }
 .couple { transition: scale 0.4s var(--ease-out), color 0.4s; }
@@ -96,10 +96,9 @@ svg { display: block; width: 100%; height: 100%; }
 ::placeholder { color: var(--muted); opacity: 1; }
 
 .live-frame, .live-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* Giữ sẵn chỗ để mở danh sách khung mà khung ngắm không bị xê dịch */
-.strip-slot { align-self: stretch; flex: none; height: 68px; }
+.foot { align-self: stretch; flex: none; height: 68px; display: grid; align-items: center; justify-items: center; grid-template-columns: minmax(0, 1fr); }
 .strip-frames {
-  position: relative; transition: opacity 0.22s var(--ease-out), translate 0.22s var(--ease-out); display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  justify-self: stretch; position: relative; transition: opacity 0.22s var(--ease-out), translate 0.22s var(--ease-out); display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
   margin: 0 calc(-1 * var(--edge)); padding: 5px max(var(--edge), calc(50vw - 312px));
 }
 @starting-style { .strip-frames { opacity: 0; translate: 0 10px; } }
@@ -120,6 +119,7 @@ svg { display: block; width: 100%; height: 100%; }
   transition: transform 0.13s var(--ease-out);
 }
 .shutter:active { transform: scale(0.9); }
+@media (min-height: 780px) and (max-width: 520px) { .shutter { width: 100px; height: 100px; padding: 26px 23px; } .controls .round { width: 60px; height: 60px; padding: 16px; } }
 
 .peek { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; font-weight: 500; }
 .peek svg { width: 22px; height: 22px; }
@@ -128,7 +128,7 @@ svg { display: block; width: 100%; height: 100%; }
 .stack img + img { margin-left: -12px; }
 
 /* Viết và gửi */
-.compose { width: var(--frame); min-width: min(100%, 300px); display: flex; flex-direction: column; gap: 10px; }
+.compose { width: min(var(--frame), 100%); min-width: min(100%, 300px); display: flex; flex-direction: column; gap: 10px; }
 .wishes { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--edge)); padding: 3px var(--edge); }
 .wishes button {
   flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px;

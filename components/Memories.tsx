@@ -337,27 +337,33 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
           </form>
         ) : (
           <>
-            <div className="strip-slot">{picking && <FrameStrip frame={liveFrame} onFrame={setLiveFrame} />}</div>
             <div className="controls">
               <button className="round" onClick={() => pickerRef.current?.click()} aria-label="Chọn ảnh có sẵn"><PhotosIcon /></button>
               <button className="shutter" onClick={shoot} aria-label="Chụp ảnh"><SongHy /></button>
               <button className="round" onClick={camera.flip} disabled={!live} aria-label="Đổi camera trước sau"><FlipIcon /></button>
             </div>
-            <button className="peek" onClick={() => albumRef.current?.scrollIntoView()}>
-              {items.length > 0 && (
-                <span className="stack">
-                  {items.slice(0, 3).map((m) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img key={m.id} src={m.thumbUrl} alt="" />
-                  ))}
-                </span>
+            {/* Danh sách khung mượn chỗ của nút album, nên khung ngắm luôn được to hết cỡ */}
+            <div className="foot">
+              {picking ? (
+                <FrameStrip frame={liveFrame} onFrame={setLiveFrame} />
+              ) : (
+                <button className="peek" onClick={() => albumRef.current?.scrollIntoView()}>
+                  {items.length > 0 && (
+                    <span className="stack">
+                      {items.slice(0, 3).map((m) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img key={m.id} src={m.thumbUrl} alt="" />
+                      ))}
+                    </span>
+                  )}
+                  <span>{total > 0 ? `${total} khoảnh khắc` : "Album cưới"}</span>
+                  <DownIcon />
+                </button>
               )}
-              <span>{total > 0 ? `${total} khoảnh khắc` : "Album cưới"}</span>
-              <DownIcon />
-            </button>
+            </div>
           </>
         )}
-        {fullscreen.supported && !draft && (
+        {fullscreen.supported && !draft && !picking && (
           <button
             className="round expand"
             data-fullscreen
