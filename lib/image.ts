@@ -34,15 +34,14 @@ async function toShot(source: Source, rect: Rect): Promise<Shot> {
   };
 }
 
-/** Cắt vuông đúng phần khách thấy trong khung ngắm, kể cả khi đang zoom. */
-export function shotFromVideo(video: HTMLVideoElement, zoom = 1): Promise<Shot> {
+/** Phần vuông ở giữa hình camera. Khung ngắm và ảnh chụp dùng chung, nên thấy sao chụp vậy. */
+export function visibleRect(video: HTMLVideoElement, zoom: number): Rect {
   const side = Math.min(video.videoWidth, video.videoHeight) / zoom;
-  return toShot(video, {
-    x: (video.videoWidth - side) / 2,
-    y: (video.videoHeight - side) / 2,
-    w: side,
-    h: side,
-  });
+  return { x: (video.videoWidth - side) / 2, y: (video.videoHeight - side) / 2, w: side, h: side };
+}
+
+export function shotFromVideo(video: HTMLVideoElement, zoom = 1): Promise<Shot> {
+  return toShot(video, visibleRect(video, zoom));
 }
 
 /** Ảnh chọn từ máy giữ nguyên tỉ lệ để không cắt mất ai trong ảnh nhóm. */

@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { visibleRect } from "@/lib/image";
 
 /** Phóng trên hình nên quá mức này ảnh sẽ mờ. */
 const ZOOM_MAX = 4;
-const SIZE_EVENTS = ["loadedmetadata", "resize", "playing", "timeupdate"] as const;
+const CANVAS_MAX = 1080;
+const FRAME_MS = 24; // tối đa khoảng 30-40 hình/giây cho đỡ nóng máy
 
 const gap = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
 
@@ -12,38 +14,38 @@ const gap = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clien
 export function useFinder(
   frameRef: RefObject<HTMLElement | null>,
   videoRef: RefObject<HTMLVideoElement | null>,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
   enabled: boolean,
 ) {
   const zoomRef = useRef(1);
   const [zoom, setZoomState] = useState(1);
 
-  const setZoom = useCallback(
-    (value: number) => {
-      const z = Math.min(Math.max(value, 1), ZOOM_MAX);
-      zoomRef.current = z;
-      videoRef.current?.style.setProperty("--zoom", String(z)); // ghi thẳng để bám ngón tay
-      setZoomState(Math.round(z * 10) / 10);
-    },
-    [videoRef],
-  );
+  const setZoom = useCallback((value: number) => {
+    zoomRef.current = Math.min(Math.max(value, 1), ZOOM_MAX);
+    setZoomState(Math.round(zoomRef.current * 10) / 10);
+  }, []);
 
-  // Không dùng object-fit: có trình duyệt giữ tỉ lệ của luồng cũ khi đổi camera hoặc mở lại camera,
-  // làm hình không còn phủ kín khung. Ở đây tự đặt kích thước theo đúng luồng đang phát.
+  // Vẽ hình camera lên canvas vuông thay vì để trình duyệt tự co giãn thẻ video: có máy giữ kích thước
+  // của luồng cũ khi đổi hoặc mở lại camera, làm hình bị méo hay không phủ kín khung.
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
-    let last = 0;
-    const fit = () => {
-      const { videoWidth: w, videoHeight: h } = video;
-      if (!w || !h || w / h === last) return;
-      last = w / h;
-      video.style.width = `${Math.max(1, last) * 100}%`;
-      video.style.height = `${Math.max(1, 1 / last) * 100}%`;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d", { alpha: false });
+    if (!enabled || !video || !canvas || !ctx) return;
+    let frame = 0;
+    let last = -FRAME_MS;
+    const paint = (now: number) => {
+      frame = requestAnimationFrame(paint);
+      if (now - last < FRAME_MS || !video.videoWidth || video.readyState < 2) return;
+      last = now;
+      const size = Math.min(CANVAS_MAX, Math.round(canvas.clientWidth * devicePixelRatio));
+      if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size;
+      const { x, y, w, h } = visibleRect(video, zoomRef.current);
+      ctx.drawImage(video, x, y, w, h, 0, 0, size, size);
     };
-    fit();
-    SIZE_EVENTS.forEach((e) => video.addEventListener(e, fit));
-    return () => SIZE_EVENTS.forEach((e) => video.removeEventListener(e, fit));
-  }, [videoRef]);
+    frame = requestAnimationFrame(paint);
+    return () => cancelAnimationFrame(frame);
+  }, [enabled, canvasRef, videoRef]);
 
   useEffect(() => {
     const frame = frameRef.current;

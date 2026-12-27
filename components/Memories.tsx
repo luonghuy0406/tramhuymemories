@@ -33,6 +33,7 @@ function newId() {
 export function Memories({ initial }: { initial: MomentPage | null }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const camera = useCamera(videoRef);
   const fullscreen = useFullscreen(camera.status === "starting");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -108,7 +109,7 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
   }, [initial]);
 
   const live = camera.status === "live";
-  const { zoom, zoomRef, setZoom } = useFinder(frameRef, videoRef, live && !draft);
+  const { zoom, zoomRef, setZoom } = useFinder(frameRef, videoRef, canvasRef, live && !draft);
 
   async function open(make: () => Promise<Shot>) {
     setToast("");
@@ -204,12 +205,17 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
           <div className="frame" ref={frameRef} data-live={live && !draft ? "" : undefined} data-tray={(draft ? tray || decor.frame : live && liveFrame) ? "" : undefined}>
             <video
               ref={videoRef}
-              className="fill"
-              data-mirror={camera.facing === "user" ? "" : undefined}
+              className="source"
               data-off={live && !draft ? undefined : ""}
               autoPlay
               muted
               playsInline
+            />
+            <canvas
+              ref={canvasRef}
+              className="fill"
+              data-mirror={camera.facing === "user" ? "" : undefined}
+              data-off={live && !draft ? undefined : ""}
             />
             {live && !draft && liveFrame && (
               <div className="live-frame"><FrameCanvas id={liveFrame} width={800} height={800} /></div>
