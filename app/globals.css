@@ -69,9 +69,16 @@ svg { display: block; width: 100%; height: 100%; }
   border-radius: 52px; overflow: hidden;
   background: var(--wine-deep);
 }
-.fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* useFinder đặt width, height theo tỉ lệ camera để hình luôn phủ kín khung */
+.fill { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; max-width: none; object-fit: fill; transform: translate(-50%, -50%) scale(var(--zoom, 1)); }
 .contain { object-fit: contain; background: var(--wine-deep); }
-.fill[data-mirror] { transform: scaleX(-1); }
+.fill[data-mirror] { transform: translate(-50%, -50%) scale(calc(-1 * var(--zoom, 1)), var(--zoom, 1)); }
+.frame[data-live] { touch-action: pan-y; }
+.zoom {
+  position: absolute; left: 50%; bottom: 14px; translate: -50% 0; min-width: 60px; height: 44px; padding: 0 14px; border-radius: 22px;
+  background: rgb(50 5 14 / 0.72); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.frame[data-tray] .zoom { bottom: 14%; }
 .fill[data-off] { visibility: hidden; }
 
 .prompt {

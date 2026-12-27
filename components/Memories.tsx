@@ -11,6 +11,7 @@ import { DecorTray, FrameStrip } from "./DecorTray";
 import { DownIcon, ExpandIcon, FlipIcon, FrameIcon, PhotosIcon, ShrinkIcon, SongHy, StickerIcon } from "./icons";
 import { PaperPlane } from "./PaperPlane";
 import { useCamera } from "./useCamera";
+import { useFinder } from "./useFinder";
 import { useFullscreen } from "./useFullscreen";
 import { useOutbox } from "./useOutbox";
 import { Viewer } from "./Viewer";
@@ -31,6 +32,7 @@ function newId() {
 
 export function Memories({ initial }: { initial: MomentPage | null }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const camera = useCamera(videoRef);
   const fullscreen = useFullscreen(camera.status === "starting");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -106,6 +108,7 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
   }, [initial]);
 
   const live = camera.status === "live";
+  const { zoom, zoomRef, setZoom } = useFinder(frameRef, videoRef, live && !draft);
 
   async function open(make: () => Promise<Shot>) {
     setToast("");
@@ -124,7 +127,7 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
 
   function shoot() {
     const video = videoRef.current;
-    if (live && video?.videoWidth) open(() => shotFromVideo(video));
+    if (live && video?.videoWidth) open(() => shotFromVideo(video, zoomRef.current));
     else if (camera.status !== "starting") nativeCameraRef.current?.click();
   }
 
@@ -198,7 +201,7 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
         </header>
 
         <div className="finder">
-          <div className="frame" data-tray={(draft ? tray || decor.frame : live && liveFrame) ? "" : undefined}>
+          <div className="frame" ref={frameRef} data-live={live && !draft ? "" : undefined} data-tray={(draft ? tray || decor.frame : live && liveFrame) ? "" : undefined}>
             <video
               ref={videoRef}
               className="fill"
@@ -215,6 +218,11 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
               <div className="tools-on-photo">
                 <button type="button" className="round" aria-expanded={picking} onClick={() => setPicking((on) => !on)} aria-label="Chọn khung"><FrameIcon /></button>
               </div>
+            )}
+            {live && !draft && zoom > 1 && (
+              <button type="button" className="zoom" onClick={() => setZoom(1)} aria-label={`Đang zoom ${zoom} lần, bấm để về 1 lần`}>
+                {zoom.toFixed(1).replace(".", ",")}×
+              </button>
             )}
             {!live && !draft && (
               <div className="prompt">
@@ -340,7 +348,7 @@ export function Memories({ initial }: { initial: MomentPage | null }) {
             <div className="controls">
               <button className="round" onClick={() => pickerRef.current?.click()} aria-label="Chọn ảnh có sẵn"><PhotosIcon /></button>
               <button className="shutter" onClick={shoot} aria-label="Chụp ảnh"><SongHy /></button>
-              <button className="round" onClick={camera.flip} disabled={!live} aria-label="Đổi camera trước sau"><FlipIcon /></button>
+              <button className="round" onClick={() => { setZoom(1); camera.flip(); }} disabled={!live} aria-label="Đổi camera trước sau"><FlipIcon /></button>
             </div>
             {/* Danh sách khung mượn chỗ của nút album, nên khung ngắm luôn được to hết cỡ */}
             <div className="foot">
